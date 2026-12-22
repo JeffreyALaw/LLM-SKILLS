@@ -1,0 +1,45 @@
+{
+  "patchwork_url": "https://patchwork.sourceware.org",
+  "project": "gcc",
+  "token_file": "~/.pwclientrc",
+  "subject_terms": [
+    "RISC-V",
+    "RISCV"
+  ],
+  "action_states": [
+    "new",
+    "under-review",
+    "accepted",
+    "changes-requested"
+  ],
+  "gcc_repo": "~/test/gcc",
+  "gcc_branch": "origin/master",
+  "max_age_months": 6,
+  "delegate_buckets": [
+    {
+      "name": "ascalon",
+      "delegate": "bergner",
+      "subject": "ascalon",
+      "files": "tt-ascalon",
+      "files_match": "any"
+    },
+    {
+      "name": "abi",
+      "delegate": "kitoc",
+      "subject": "multilib|\\babi\\b|psabi|calling conv|vls_cc|-mabi|ilp32|lp64|argument|2\\*xlen",
+      "files": "multilib|/t-linux|/t-elf|gcc\\.target/riscv/abi/",
+      "files_match": "any"
+    },
+    {
+      "name": "vector",
+      "delegate": "rdapp",
+      "subject": "\\brvv\\b|vector|vsetvl|autovec|\\blmul\\b|\\bvls\\b|\\bvla\\b|\\bzv\\w*|xtheadvector|vec_\\w+|gather|scatter|dot-product|\\bslides?\\b|permut|poly_int|riscv_v_ok\\w*",
+      "files": "config/riscv/(riscv-v[.-]|riscv-vector|riscv-vsetvl|riscv-avlprop|autovec|vector|thead-vector|sifive-vector|andes-vector|generic-vector)|gcc\\.target/riscv/rvv/|gcc\\.dg/vect/",
+      "files_match": "all"
+    },
+    {
+      "name": "scalar",
+      "delegate": "JeffreyALaw"
+    }
+  ]
+}
