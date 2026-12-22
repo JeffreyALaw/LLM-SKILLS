@@ -1,0 +1,38 @@
+{
+  "imap_host": "imap.gmail.com",
+  "imap_port": 993,
+  "user": "jeffrey.law@oss.qualcomm.com",
+  "password_file": "~/.config/sashiko-sort/imap-password",
+
+  "source_folder": "gcc",
+  "sashiko_prefix": "gcc/sashiko-",
+  "trash_folder": "gcc/to-be-deleted",
+  "follow_folders": ["gcc/gcc-18"],
+
+  "gcc_repo": "~/test/gcc",
+  "commit_window": "1 week ago",
+
+  "outside_ports": ["i386", "x86_64", "x86", "aarch64", "rs6000", "powerpc", "arm", "s390",
+                    "loongarch", "bpf", "gcn", "nvptx"],
+  "outside_paths": [
+    "(?:libstdc\\+\\+-v3|libgcobol|libada|gnattools|libgm2|libgrust|libgfortran|libphobos|libgo|gotools|libga68)/",
+    "(?:gcc/)?(?:cp|cobol|ada|m2|rust|fortran|d|go|algol68)/",
+    "(?:gcc/)?(?:common/)?config/{ports}/",
+    "lib(?:gcc|atomic)/config/{ports}/",
+    "(?:.*/)?config/mingw/",
+    "(?:.*/)?[^/]*(?:mingw|cygming)[^/]*$",
+    "libgomp/",
+    "include/gomp-constants\\.h$",
+    "(?:gcc/)?(?:omp-[^/]+|c-family/c-omp\\.cc)$",
+    "(?:gcc/)?testsuite/[^/]+/gomp/",
+    "(?:gcc/)?testsuite/(?:gcc|g\\+\\+|gfortran)\\.target/{ports}/",
+    "(?:gcc/)?testsuite/(?:g\\+\\+\\.dg|ada|gnat\\.dg|cobol\\.dg|gm2|gm2\\.dg|rust|gfortran\\.dg|gfortran\\.fortran-torture|gdc\\.dg|gdc\\.test|go\\.dg|go\\.go-torture|go\\.test|algol68)/"
+  ],
+  "outside_tags": ["c++", "libstdc++", "cobol", "libgcobol", "ada", "libada", "gnat", "m2", "modula2",
+                   "modula-2", "libgm2", "rust", "gccrs", "libgrust", "fortran", "gfortran", "libgfortran",
+                   "d", "libphobos", "go", "libgo", "gotools", "algol68", "a68", "libga68",
+                   "i386", "x86", "x86_64", "x86-64", "aarch64", "rs6000", "powerpc", "ppc", "power", "arm",
+                   "s390", "s390x", "loongarch", "bpf", "gcn", "amdgcn", "nvptx",
+                   "openmp", "gomp", "libgomp", "mingw", "mingw32", "mingw64", "mingw-w64"],
+  "outside_tags_alone": ["openmp", "gomp", "libgomp", "mingw", "mingw32", "mingw64", "mingw-w64"]
+}
