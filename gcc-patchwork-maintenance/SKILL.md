@@ -18,6 +18,7 @@ Everything specific to the user is in `config.json` next to this file (scripts t
 | `gcc_repo` | GCC clone used to check what is committed | `~/test/gcc` |
 | `gcc_branch` | Ref that counts as committed | `origin/master` |
 | `max_age_months` | Ignore patches submitted longer ago than this; older ones are not worth the time | `6` |
+| `sashiko_since` | Task 5 skips patches submitted before this date (Sashiko went online then) | `2026-10-15` |
 | `delegate_buckets` | Ordered delegate buckets: `name`, `delegate` (Patchwork username), optional case-insensitive `subject` and `files` regexes, `files_match` `any` or `all`; a bucket with no regex is the default | see config.json |
 | `token_file` | REST API token, mode 600, bare token on one line; needed only for changes, reads are anonymous | `~/.pwclientrc` |
 
@@ -103,7 +104,7 @@ Then ask for OK. Set only after they say yes, with `scripts/set_delegate.py <use
 
 ### 5. Sashiko checks
 
-`scripts/sashiko_checks.py --post` adds a public Patchwork check with context `sashiko` to every selected patch that has none yet (user, 2026-12-22: public checks are fine; no per-patch approval needed). Patches that already have a `sashiko` check are never touched, so runs after the first are incremental. It looks up the Sashiko patchset by the patch's own Message-ID, one request per patch without a check (runs are daily or weekly, so this stays small), and posts:
+`scripts/sashiko_checks.py --post` adds a public Patchwork check with context `sashiko` to every selected patch that has none yet (user, 2026-12-22: public checks are fine; no per-patch approval needed). Patches submitted before `sashiko_since` are skipped without a lookup (user, 2026-12-23: Sashiko went online mid-October). Patches that already have a `sashiko` check are never touched, so runs after the first are incremental. It looks up the Sashiko patchset by the patch's own Message-ID, one request per patch without a check (runs are daily or weekly, so this stays small), and posts:
 
 - clean → `success`, "no findings"
 - low or medium → `warning`, high or critical → `fail`, with "findings: <n> <severity>, ..."

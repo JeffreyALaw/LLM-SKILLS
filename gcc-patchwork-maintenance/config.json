@@ -15,6 +15,7 @@
   "gcc_repo": "~/test/gcc",
   "gcc_branch": "origin/master",
   "max_age_months": 6,
+  "sashiko_since": "2026-10-15",
   "delegate_buckets": [
     {
       "name": "ascalon",

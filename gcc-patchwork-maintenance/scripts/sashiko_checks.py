@@ -7,6 +7,8 @@ patch) and posts the verdict as a check linking the review:
   clean -> success, low/medium -> warning, high/critical -> fail.
 Existing sashiko checks are never touched.  Reviews not finished yet and
 patches Sashiko doesn't know get no check; a later run picks them up.
+Patches submitted before config sashiko_since (Sashiko went online then)
+are skipped without a lookup.
 
 Prints TSV: id action state description subject series, action one of
 post (posted, or would be without --post), has (already has a sashiko
@@ -81,6 +83,10 @@ cfg = load_config(a.config)
 ps = riscv_patches(cfg, {"archived": "false", "state": cfg["action_states"]})
 if a.ids:
     ps = [p for p in ps if p["id"] in set(a.ids)]
+since = cfg.get("sashiko_since")
+if not since:
+    sys.exit("config: missing sashiko_since")
+ps = [p for p in ps if p["date"][:10] >= since]
 if not ps:
     sys.exit("no patches selected")
 
