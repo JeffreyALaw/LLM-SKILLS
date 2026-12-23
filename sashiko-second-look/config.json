@@ -1,0 +1,50 @@
+{
+  "docker_image": "sashiko-testing",
+  "container_name": "sashiko-{patchset}",
+  "mounts": [
+    {
+      "role": "ccache",
+      "host": "/home/jlaw/jenkins/ccache",
+      "container": "/root/.cache/ccache",
+      "ro": false
+    },
+    {
+      "role": "sources",
+      "host": "/home/jlaw/jenkins/docker-volume",
+      "container": "/mnt/src-volume",
+      "ro": true
+    },
+    {
+      "role": "archive",
+      "host": "/home/jlaw/jenkins/gcc-archive",
+      "container": "/home/jlaw/gcc-archive",
+      "ro": true
+    }
+  ],
+  "container_user": "root",
+  "container_setup": [
+    "echo 'export PATH=/usr/lib/ccache:$PATH' >> /root/.profile",
+    "echo 'export PATH=/usr/lib/ccache:$PATH' >> /root/.bashrc",
+    "ccache -M 100G"
+  ],
+  "container_check": [
+    "ccache -k max_size",
+    "ccache -sv | grep -E 'Cache directory|Config file'"
+  ],
+  "shell": "bash -lc",
+  "src_dir": "/home/jlaw/src",
+  "repos": {
+    "binutils-gdb": "master",
+    "gcc": "master",
+    "newlib-cygwin": "master"
+  },
+  "forbidden_paths": [
+    "~/test/gcc"
+  ],
+  "bugzilla_api_key_file": "~/.config/gcc-bugzilla-apikey",
+  "install_packages": false,
+  "keep_container": true,
+  "build_policy": "auto",
+  "step_by_step": true,
+  "terse": true
+}
