@@ -85,11 +85,11 @@ A later reply outweighs an earlier one. Show the user the approved patches, then
 
 - **<patch subject>** (series "<series>"): <reviewer>: "<line>"
 
-Then ask whether to mark them: approved → `scripts/set_state.py accepted <id>...`; changes requested → `scripts/set_state.py --archive changes-requested <id>...` (also archived so they drop out of later runs; skip patches already in changes-requested). Mark only after they say yes, and only the ones they approve. After the user has decided, record every printed patch as judged with `scripts/replies.py --seen <id>...`, so later runs show only patches with new replies.
+Then ask whether to mark them: approved → `scripts/set_state.py --archive accepted <id>...` (also archived so we focus on patches that need reviewer attention; user, 2026-12-28); changes requested → `scripts/set_state.py --archive changes-requested <id>...` (also archived so they drop out of later runs; skip patches already in changes-requested). Mark only after they say yes, and only the ones they approve. After the user has decided, record every printed patch as judged with `scripts/replies.py --seen <id>...`, so later runs show only patches with new replies.
 
 ### 4. Delegates
 
-`scripts/delegates.py` (read-only) proposes a delegate for each selected patch that has none. Only patches with no delegate are evaluated: patches that already have one are not looked at, reported or changed. Buckets come from `delegate_buckets`, in order, first match wins. A bucket matches when its `subject` regex matches the subject, or its `files` regex matches any changed file (`files_match: any`) or every changed file, ChangeLogs and docs ignored (`files_match: all`). Current buckets:
+`scripts/delegates.py` (read-only) proposes a delegate for each selected patch that has none. Only patches with no delegate are evaluated: patches that already have one are not looked at, reported or changed. If someone has approved the patch (e.g. in Task 3), propose the approver as the delegate if they have a Patchwork account, overriding the bucket match (user, 2026-12-28). Otherwise, buckets come from `delegate_buckets`, in order, first match wins. A bucket matches when its `subject` regex matches the subject, or its `files` regex matches any changed file (`files_match: any`) or every changed file, ChangeLogs and docs ignored (`files_match: all`). Current buckets:
 
 - **ascalon** → bergner: Ascalon cost model (subject mentions ascalon, or touches `tt-ascalon*`)
 - **abi** → kitoc: multilib or ABI
