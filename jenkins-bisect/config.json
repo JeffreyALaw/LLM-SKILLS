@@ -1,0 +1,43 @@
+{
+  "jenkins_url": "http://172.31.0.157:8080",
+  "jenkins_user": "jlaw",
+  "jenkins_token_file": "~/.jenkinstoken",
+  "default_cloud": "Docker Swarm",
+  "agent_container_glob": "agt-*",
+
+  "mounts": [
+    {
+      "role": "ccache",
+      "host": "/home/jlaw/jenkins/ccache",
+      "container": "/root/.cache/ccache",
+      "ro": false
+    },
+    {
+      "role": "sources",
+      "host": "/home/jlaw/jenkins/docker-volume",
+      "container": "/mnt/src-volume",
+      "ro": true
+    }
+  ],
+
+  "src_dir": "/home/jlaw/src",
+  "work_dir": "/home/jlaw/test/jenkins-bisect",
+  "build_suffix": "jbisect",
+  "container_prefix": "jbisect-",
+  "upstream_repos": {
+    "gcc": "https://git.gcc.coretoolchain.dev/gcc",
+    "binutils-gdb": "https://git.binutils.coretoolchain.dev/binutils-gdb",
+    "glibc": "https://git.glibc.coretoolchain.dev/glibc",
+    "linux": "https://github.com/torvalds/linux.git",
+    "newlib-cygwin": "https://sourceware.org/git/newlib-cygwin.git"
+  },
+
+  "imap_host": "imap.gmail.com",
+  "imap_port": 993,
+  "user": "jeffreyalaw@gmail.com",
+  "password_file": "~/.config/gcc-p3-prioritize/imap-password",
+  "mail_folder": "dead-bugs",
+  "mail_to": "jeffreyalaw@gmail.com",
+
+  "delivery": "interactive"
+}
