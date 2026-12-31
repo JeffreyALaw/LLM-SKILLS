@@ -1,6 +1,8 @@
+# gcc-md-review
+
 Finds bugs in GCC machine description (`.md`) files.
 
-### Usage
+## Usage
 
 | Mode | Input | Example |
 |------|-------|---------|
@@ -9,7 +11,7 @@ Finds bugs in GCC machine description (`.md`) files.
 
 In patch review mode, the skill reviews the changed hunks and the patterns they interact with, and checks whether the patch adds a test.
 
-### How it works
+## How it works
 
 1. **Container:** runs in the `gcc-mdreview` Docker container, using the GCC tree at `/home/jlaw/src/gcc`. See `references/container.md`.
 2. **Context:** reads the target's other `.md` files, `<target>.cc`, `<target>.h` and `<target>-protos.h`. It also reads the "Structure Sharing Assumptions" section and the `subreg` entry of `gcc/doc/rtl.texi`, which it treats as the definitive rules.
@@ -19,7 +21,7 @@ In patch review mode, the skill reviews the changed hunks and the patterns they 
 6. **Reproduction:** tries likely wrong-code or ICE findings with a cross compiler and a minimized testcase. See `references/reproduce.md`.
 7. **Report and mail:** reports every finding and mails it, whether or not it was reproduced.
 
-### Checklist classes
+## Checklist classes
 
 | # | Class |
 |---|-------|
@@ -31,7 +33,7 @@ In patch review mode, the skill reviews the changed hunks and the patterns they 
 | 6 | Pass-dependent state in insn conditions |
 | 7 | Provisional checks (early clobber, constraint/predicate agreement, undeclared side effects, etc.) |
 
-### Severity
+## Severity
 
 | Severity | Meaning |
 |----------|---------|
@@ -39,11 +41,11 @@ In patch review mode, the skill reviews the changed hunks and the patterns they 
 | likely bug | Plausible scenario, but depends on unverified context |
 | needs human review | Suspicious or subtle, no complete scenario |
 
-### Report format
+## Report format
 
 Each finding has these fields: file and line, pattern name, Class, Severity, Problem, Scenario, Fix, and Reproducer.
 
-### Mailing
+## Mailing
 
 Each finding is mailed as one plain-text report to the `md-bugs` IMAP folder, using `gcc-common/imap-append.py`.
 
@@ -57,7 +59,7 @@ python3 -I ~/.claude/skills/gcc-common/imap-append.py \
 
 Exit code 75 means the report was queued in `~/.local/share/gcc-md-review/outbox`. Send the queue later with `--flush`. `--check` tests the login and folder.
 
-### Key rules
+## Key rules
 
 - False positives are the main failure mode. Lint output is a list of candidates, not findings.
 - Sharing and subreg questions are judged by `rtl.texi`, never by how current callers behave.
@@ -66,7 +68,7 @@ Exit code 75 means the report was queued in `~/.local/share/gcc-md-review/outbox
 - GCC sources are never edited.
 - Reports state what was not reviewed.
 
-### Files
+## Files
 
 | Path | Purpose |
 |------|---------|
