@@ -23,9 +23,16 @@ sys.path.insert(0, HERE)
 import config  # noqa: E402
 from fetch import RUN, get  # noqa: E402
 
-spec = importlib.util.spec_from_file_location("imap_append", os.path.join(HERE, "imap-append.py"))
+# Load gcc-common's module directly: the local imap-append.py is a CLI
+# wrapper that runs as soon as it is loaded.
+spec = importlib.util.spec_from_file_location(
+    "gcc_common_imap_append",
+    os.path.join(os.path.dirname(os.path.dirname(HERE)), "gcc-common", "imap-append.py"))
 imap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(imap)
+FROM = "gcc-p3-prioritize"
+STATE = os.path.expanduser(f"~/.local/share/{FROM}")
+OUTBOX, SENT = os.path.join(STATE, "outbox"), os.path.join(STATE, "sent")
 
 
 def body(c, b, v, link):
@@ -86,7 +93,7 @@ def main():
             continue
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".txt") as f:
             f.write(text)
-        imap.queue(c, subject, f.name)
+        imap.queue(c, subject, f.name, FROM, OUTBOX)
         os.unlink(f.name)
         with open(sentf, "a") as f:
             f.write(f"{b['id']}\n")
@@ -94,7 +101,7 @@ def main():
         n += 1
     print(f"queued {n}")
     if not a.dry_run:
-        return imap.flush(c)
+        return imap.flush(c, OUTBOX, SENT)
     return 0
 
 

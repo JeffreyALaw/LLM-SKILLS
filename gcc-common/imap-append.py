@@ -118,7 +118,8 @@ def flush(c, out_dir, sent_dir):
                 path = os.path.join(out_dir, files[0])
                 with open(path, "rb") as f:
                     raw = f.read()
-                msgid = email.message_from_bytes(raw)["Message-ID"]
+                # Unfold: a long Message-ID is folded onto a continuation line.
+                msgid = "".join(email.message_from_bytes(raw)["Message-ID"].split())
                 if not present(m, msgid):
                     typ, data = m.append(
                         quote(c["mail_folder"]),
