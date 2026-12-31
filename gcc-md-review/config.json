@@ -1,0 +1,10 @@
+{
+  "container": "gcc-mdreview",
+  "docker_image": "gcc-triage",
+  "imap_host": "imap.gmail.com",
+  "imap_port": 993,
+  "user": "jeffreyalaw@gmail.com",
+  "password_file": "~/.config/gcc-p3-prioritize/imap-password",
+  "mail_folder": "md-bugs",
+  "mail_to": "jeffreyalaw@gmail.com"
+}
