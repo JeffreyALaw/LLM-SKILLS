@@ -1,0 +1,33 @@
+{
+  "bugzilla_url": "https://gcc.gnu.org/bugzilla",
+  "api_key_file": "~/.config/gcc-bugzilla-apikey",
+  "bugzilla_login": "law@gcc.gnu.org",
+  "tag": "weekly",
+
+  "gcc_repo": "~/test/gcc",
+  "anon_fetch_url": "https://gcc.gnu.org/git/gcc.git",
+
+  "author_name": "jeff(rey)?\\s*a?\\.?\\s*law",
+  "author_emails": ["jlaw@ventanamicro.com", "jeffrey.law@oss.qualcomm.com", "jeffreyalaw@gmail.com",
+                    "law@redhat.com", "law@cygnus.com", "jlaw@tachyum.com"],
+
+  "main_target": {
+    "name": "RISC-V",
+    "pattern": "risc-?v|\\brv(32|64)[a-z0-9_]*|march=rv|with-arch=rv"
+  },
+  "other_targets": {
+    "h8": "\\bh8(300|/300|sx|s)\\b|\\bh8300[a-z0-9-]*",
+    "v850": "\\bv850(e[0-9a-z]*)?(-[a-z0-9-]+)?\\b",
+    "mn103": "\\bmn10?300[a-z0-9-]*|\\bmn103\\b|\\bam33[a-z0-9_-]*",
+    "hppa": "\\bhppa[a-z0-9-]*|\\bpa-?risc\\b|\\bparisc\\b",
+    "m68k": "\\bm68k[a-z0-9-]*|\\bm?68k\\b|\\bcoldfire\\b|\\bmcf5[0-9]+"
+  },
+
+  "closed_statuses": ["RESOLVED", "VERIFIED", "CLOSED"],
+  "first_run_days": 7,
+  "exclude_file": "~/.config/gcc-bug-scan/exclude",
+  "state_file": "~/.local/state/gcc-bug-scan/last-run",
+
+  "report_dir": "~/bugscan",
+  "mbox": "~/.thunderbird/5dhnuf8f.default-default/Mail/Local Folders/GCC bugs"
+}
