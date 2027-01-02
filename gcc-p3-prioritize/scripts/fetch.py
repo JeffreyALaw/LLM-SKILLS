@@ -18,8 +18,12 @@ import time
 import urllib.parse
 import urllib.request
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COMMON = os.path.join(os.path.dirname(ROOT), "gcc-common")
+sys.path.insert(0, COMMON)
 import config  # noqa: E402
+
+CONFIG = os.path.join(ROOT, "config.json")
 
 RUN = os.path.expanduser("~/.local/share/gcc-p3-prioritize/run")
 FIELDS = ("id,summary,component,target_milestone,severity,priority,status,keywords,"
@@ -72,10 +76,10 @@ def digest(c, b):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=config.DEFAULT)
+    ap.add_argument("--config", default=CONFIG)
     ap.add_argument("--limit", type=int, default=1000)
     a = ap.parse_args()
-    c = config.load(a.config)
+    c = config.load(a.config, required=("release",))
     os.makedirs(RUN, exist_ok=True)
     q = [("priority", "P3")] + [("bug_status", s) for s in
                                  ("UNCONFIRMED", "NEW", "ASSIGNED", "WAITING", "REOPENED")]

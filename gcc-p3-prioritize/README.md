@@ -1,6 +1,6 @@
 # gcc-p3-prioritize
 
-Classifies open P3 regressions for the GCC release under development as P1, P2, P4 or P5. It follows GCC's bug management policy and that release's criteria, and mails one report per PR with a link that applies the change in one click.
+Classifies open P3 regressions for the GCC release under development as P1, P2, P4 or P5. It follows GCC's bug management policy and that release's criteria, and mails reports with links that apply the changes in one click.
 
 It never modifies Bugzilla itself. Every change goes through the link, which needs the user to confirm it.
 
@@ -8,7 +8,7 @@ It never modifies Bugzilla itself. Every change goes through the link, which nee
 
 | Mode | When | Example |
 |------|------|---------|
-| Batch (default) | Classify everything the query returns and mail each report | `/gcc-p3-prioritize` |
+| Batch (default) | Classify everything the query returns and mail the reports | `/gcc-p3-prioritize` |
 | Interactive | Walk through PRs one at a time, waiting for `next` | `/gcc-p3-prioritize interactively` |
 | Summary table | On request, a table of all proposals | `/gcc-p3-prioritize with a summary table` |
 
@@ -27,7 +27,7 @@ At the end of a batch run, it replies with counts per priority, plus any PRs it 
    - where the testcase came from
    - duplicates
 5. **Classify:** applies the shared rules in [`gcc-common/p3-rules.md`](../gcc-common/p3-rules.md) (steps below).
-6. **Mail:** `scripts/send-reports.py` re-fetches each bug and skips it if it is no longer P3. It then builds the update link, mails one report per PR, and records each one in `run/sent.txt`.
+6. **Mail:** `scripts/send-reports.py` re-fetches each bug and skips it if it is no longer P3. It then builds the update links, mails the reports, and records each PR in `run/sent.txt`. PRs going to P2 whose summary marks several releases (`[16/17 Regression]`) share one report with one link; every other PR gets its own.
 
 ## Classification rules
 
@@ -54,7 +54,7 @@ Platform tiers come from `https://gcc.gnu.org/gcc-N/criteria.html`.
 
 ## Report format
 
-Subject: `[gcc-p3-prioritize] PR <id> -> <P1|P2|P4|P5>: <exact PR summary>`
+Subject: `[gcc-p3-prioritize] PR <id> -> <P1|P2|P4|P5>: <exact PR summary>`, or `[gcc-p3-prioritize] <n> multi-release regressions -> P2` for the shared report.
 
 Body fields:
 - PR link
@@ -70,13 +70,13 @@ Body fields:
 
 ## Update links
 
-`scripts/bz-link.py <pr> <P1|P2|P4|P5>` builds one link per PR. Opening it shows Bugzilla's "Suspicious Action" page, and nothing changes until you press "Yes, Confirm Changes". The link includes `delta_ts`, so Bugzilla catches mid-air collisions.
+`scripts/send-reports.py` builds the links; `../gcc-common/bz-link.py --config config.json --url-only --set <pr> priority=<P1|P2|P4|P5>` builds one by hand. Opening one shows Bugzilla's "Suspicious Action" page, and nothing changes until you press "Yes, Confirm Changes". A single-PR link includes `delta_ts`, so Bugzilla catches mid-air collisions. The shared multi-release P2 link changes several PRs at once and has no such check.
 
 ## Mailing
 
-Reports are appended to the IMAP folder named by `mail_folder` in `config.json`, using `scripts/imap-append.py`, a wrapper around `gcc-common/imap-append.py`.
+Reports are appended to the IMAP folder named by `mail_folder` in `config.json`, using `gcc-common/imap-append.py`.
 
-Exit code 75 means the report was queued in `~/.local/share/gcc-p3-prioritize/outbox`. Send the queue later with `--flush`. `--check` tests the login and folder.
+Exit code 75 means the report was queued in `~/.local/share/gcc-p3-prioritize/outbox`. Send the queue later with `../gcc-common/imap-append.py --config config.json --from-name gcc-p3-prioritize --flush`. `--check` instead of `--flush` tests the login and folder.
 
 ## Configuration
 
@@ -99,8 +99,8 @@ Exit code 75 means the report was queued in `~/.local/share/gcc-p3-prioritize/ou
 | `config.json` | Release, Bugzilla and mail settings |
 | `scripts/fetch.py` | Queries Bugzilla and writes per-PR digests |
 | `scripts/show.py` | Prints digests in short form |
-| `scripts/send-reports.py` | Mails one report per verdict and records it as sent |
-| `scripts/bz-link.py` | Builds a click-to-apply priority link |
-| `scripts/imap-append.py` | Wrapper around the shared IMAP script |
-| `scripts/config.py` | Config loader |
+| `scripts/send-reports.py` | Builds the links, mails the reports and records the PRs as sent |
+| `../gcc-common/config.py` | Shared config loader |
+| `../gcc-common/bz-link.py` | Shared click-to-apply link builder |
+| `../gcc-common/imap-append.py` | Shared IMAP script |
 | `../gcc-common/p3-rules.md` | Classification rules, shared with `bug-triage` |

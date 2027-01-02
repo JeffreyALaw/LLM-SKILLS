@@ -8,30 +8,31 @@ Each line: {"pr": 123, "prio": "P2", "details": "...", "provenance": "...",
 For each PR not yet in sent.txt: re-fetch the bug (summary, fields,
 last_change_time), skip it if its priority is no longer P3, build the
 click-to-apply link, write the report and queue it with imap-append.py.
+P2 verdicts whose summary marks several releases ([16/17 Regression]) go into
+one report with one link that changes them all (user, 2027-01-02).
 Flushes once at the end; exit 75 if anything is left in the outbox.
 """
 import argparse
 import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
+import time
 import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import config  # noqa: E402
-from fetch import RUN, get  # noqa: E402
+from fetch import COMMON, CONFIG, RUN, config, get  # noqa: E402
 
-# Load gcc-common's module directly: the local imap-append.py is a CLI
-# wrapper that runs as soon as it is loaded.
 spec = importlib.util.spec_from_file_location(
-    "gcc_common_imap_append",
-    os.path.join(os.path.dirname(os.path.dirname(HERE)), "gcc-common", "imap-append.py"))
+    "gcc_common_imap_append", os.path.join(COMMON, "imap-append.py"))
 imap = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(imap)
+
 FROM = "gcc-p3-prioritize"
-STATE = os.path.expanduser(f"~/.local/share/{FROM}")
+STATE = os.path.dirname(RUN)
 OUTBOX, SENT = os.path.join(STATE, "outbox"), os.path.join(STATE, "sent")
 
 
@@ -58,16 +59,42 @@ def body(c, b, v, link):
     ])
 
 
+def multi_release(summary):
+    m = re.search(r"\[([^\]]*?)\s*regression\]", summary, re.I)
+    return bool(m) and len(re.findall(r"\d+(?:\.\d+)*", m[1])) > 1
+
+
+def group_report(c, group):
+    """(subject, text) for several (bug, verdict) pairs, all going to P2."""
+    q = [(f"id_{b['id']}", 1) for b, _ in group] + [("priority", "P2")]
+    link = f"{c['bugzilla_url']}/process_bug.cgi?" + urllib.parse.urlencode(q)
+    out = [f"Priority: P3 -> P2 for all {len(group)} PRs below",
+           "Update link (changes them all; no mid-air collision check):", link]
+    for b, v in group:
+        out += ["", f"PR {b['id']}: {c['bugzilla_url']}/show_bug.cgi?id={b['id']}",
+                f"Summary: {b['summary']}",
+                f"Status / Component / Target Milestone / Severity: {b['status']} / {b['component']}"
+                f" / {b['target_milestone']} / {b['severity']}",
+                f"Keywords: {', '.join(b['keywords']) or '-'}",
+                f"Known to work / Known to fail: {b['cf_known_to_work'] or '-'} / {b['cf_known_to_fail'] or '-'}",
+                f"Testcase provenance: {v['provenance']}",
+                f"Details: {v['details']}",
+                f"Rationale: {v['rationale']}"]
+    return (f"[gcc-p3-prioritize] {len(group)} multi-release regressions -> P2",
+            "\n".join(out) + "\n")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--config", default=config.DEFAULT)
+    ap.add_argument("--config", default=CONFIG)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("verdicts")
     a = ap.parse_args()
-    c = config.load(a.config, need_mail=not a.dry_run)
+    c = config.load(a.config, required=("release",), need_mail=not a.dry_run,
+                    extra_defaults={"mail_folder": FROM})
     sentf = os.path.join(RUN, "sent.txt")
     sent = set(open(sentf).read().split()) if os.path.exists(sentf) else set()
-    n = 0
+    single, group = [], []
     for line in open(a.verdicts):
         if not line.strip():
             continue
@@ -82,12 +109,21 @@ def main():
         if b["priority"] != "P3":
             print(f"skip {b['id']}: now {b['priority']}")
             continue
+        (group if v["prio"] == "P2" and multi_release(b["summary"]) else single).append((b, v))
+    if len(group) == 1:
+        single += group
+        group = []
+    reports = []  # (PR ids, subject, text)
+    if group:
+        reports.append(([b["id"] for b, _ in group], *group_report(c, group)))
+    for b, v in single:
         delta = b["last_change_time"].replace("T", " ").replace("Z", " +0000")
         link = f"{c['bugzilla_url']}/process_bug.cgi?" + urllib.parse.urlencode(
             {"id": b["id"], "delta_ts": delta, "priority": v["prio"]},
             quote_via=urllib.parse.quote, safe="")
-        subject = f"[gcc-p3-prioritize] PR {b['id']} -> {v['prio']}: {b['summary']}"
-        text = body(c, b, v, link)
+        reports.append(([b["id"]], f"[gcc-p3-prioritize] PR {b['id']} -> {v['prio']}: {b['summary']}",
+                        body(c, b, v, link)))
+    for prs, subject, text in reports:
         if a.dry_run:
             print(f"Subject: {subject}\n{text}")
             continue
@@ -96,10 +132,9 @@ def main():
         imap.queue(c, subject, f.name, FROM, OUTBOX)
         os.unlink(f.name)
         with open(sentf, "a") as f:
-            f.write(f"{b['id']}\n")
-        sent.add(str(b["id"]))
-        n += 1
-    print(f"queued {n}")
+            f.write("".join(f"{p}\n" for p in prs))
+        time.sleep(1)  # outbox names are <second>-<pid>: keep them distinct
+    print(f"queued {0 if a.dry_run else len(reports)} reports, {len(group) + len(single)} PRs")
     if not a.dry_run:
         return imap.flush(c, OUTBOX, SENT)
     return 0

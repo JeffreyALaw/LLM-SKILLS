@@ -52,19 +52,24 @@ Follow the shared rules in [../gcc-common/p3-rules.md](../gcc-common/p3-rules.md
 
 ## 3. Output Format
 
-- **Default: batch and mail, no questions.** Analyze every PR the query returns, then mail one report per PR (section 4) without asking the user to confirm each one. Every report contains the PR link, the recommended priority with its rationale, and the click-to-apply update link. Reply at the end with counts per priority, plus any PRs that couldn't be judged or mailed.
+- **Default: batch and mail, no questions.** Analyze every PR the query returns, then mail the reports (section 4: one per PR, except one shared report for multi-release P2s) without asking the user to confirm each one. Every report contains the PR link, the recommended priority with its rationale, and the click-to-apply update link. Reply at the end with counts per priority, plus any PRs that couldn't be judged or mailed.
 - **Interactive triage (only when the user asks for it):** walk through PRs one at a time, waiting for `"next"`. Show the header `<k>/<total> — [PR <id>](<bugzilla_url>/show_bug.cgi?id=<id>)`, summary, status / component / milestone, keywords, known to work / fail, concise details, testcase provenance, and **Proposed:** priority + 1-sentence rationale.
 - **Batch summary table (when requested):** `PR | Summary | Branches | Target / Tier | Category | Proposed | Rationale`.
 
 ## 4. Mailing Reports & Update Links
 
-Deliver one plain-text email per PR with `python3 -I <this skill's directory>/scripts/imap-append.py "<subject>" <body-file>`. Append only: never edit or delete delivered mail; corrections are new messages. Exit 75 means the report is queued in `~/.local/share/gcc-p3-prioritize/outbox`: run `--flush` later, and tell the user if it keeps failing. `--check` tests the login and folder.
+Write the verdicts to a JSONL file and run `python3 <this skill's directory>/scripts/send-reports.py <verdicts.jsonl>` (format in its docstring; `--dry-run` previews). It builds the links and does everything below.
 
-- **Update link:** `python3 -I <this skill's directory>/scripts/bz-link.py <pr> <P1|P2|P4|P5>`, run right before writing each report (it re-fetches `last_change_time` for `delta_ts`). Always one link per PR, never `buglist.cgi?...&tweak=1`. Clicking it opens Bugzilla's *"Suspicious Action"* confirmation page and changes nothing until the user presses *"Yes, Confirm Changes"*; `delta_ts` catches mid-air collisions.
+- **Multi-release P2s (user, 2027-01-02):** all PRs going P3 -> P2 whose summary marks more than one release (`[16/17 Regression]`) go into **one report with one update link** that changes them all (`process_bug.cgi?id_<pr>=1&...&priority=P2`). That link has no `delta_ts`, so no mid-air collision check.
+- **Everything else:** one report per PR, as described below.
+
+To deliver a single plain-text email by hand: `python3 ../gcc-common/imap-append.py --config config.json --from-name gcc-p3-prioritize "<subject>" <body-file>` (from this skill's directory; `--flush` and `--check` take the same two options). Append only: never edit or delete delivered mail; corrections are new messages. Exit 75 means the report is queued in `~/.local/share/gcc-p3-prioritize/outbox`: run `--flush` later, and tell the user if it keeps failing. `--check` tests the login and folder.
+
+- **Update link:** `python3 ../gcc-common/bz-link.py --config config.json --url-only --set <pr> priority=<P1|P2|P4|P5>`, run right before writing each report (it re-fetches `last_change_time` for `delta_ts`). Except for the shared multi-release P2 report, one link per PR; never `buglist.cgi?...&tweak=1`. Clicking it opens Bugzilla's *"Suspicious Action"* confirmation page and changes nothing until the user presses *"Yes, Confirm Changes"*; `delta_ts` catches mid-air collisions.
 - **Subject:** `[gcc-p3-prioritize] PR <id> -> <P1|P2|P4|P5>: <exact PR summary>` (always copy summary from Bugzilla API output, never from memory).
 - **Body:**
   - `PR <id>: <bugzilla_url>/show_bug.cgi?id=<id>`
   - `Priority: P3 -> <P1|P2|P4|P5>`
-  - `Update link:` followed by the `bz-link.py` URL on its own line
+  - `Update link:` followed by the `gcc-common/bz-link.py` URL on its own line
   - `Summary`, `Status / Component / Target Milestone / Severity`, `Keywords`, `Known to work / Known to fail`
   - `Testcase provenance`, `Details`, `Rationale`
