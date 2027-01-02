@@ -2,11 +2,13 @@
 # build-cross.sh <target> [gcc configure args...]: build a trunk cross (all-gcc)
 # into /home/jlaw/build/<target>-<suffix> (default suffix: triage).
 # Runs inside the container through ccache.
+SRC_DIR=${GCC_SRC_DIR:-/home/jlaw/src}
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
 set -eu
 t=$1; shift
-S=${GCC_SRC_TREE:-/home/jlaw/src/gcc}
+S=${GCC_SRC_TREE:-$SRC_DIR/gcc}
 SUFFIX=${GCC_BUILD_SUFFIX:-triage}
-B=/home/jlaw/build/$t-$SUFFIX
+B=$BUILD_ROOT/$t-$SUFFIX
 W=${GCC_WORK_DIR:-/home/jlaw/test/triage}
 j=$(lscpu -p=core,socket | grep -v '^#' | sort -u | wc -l)
 mkdir -p "$B" "$W" && cd "$B"

@@ -2,8 +2,10 @@
 # build-newlib.sh <target> [gcc configure args...]: full bare-metal toolchain
 # (binutils, gcc c/c++, newlib + libgloss, libgcc; no libstdc++) so tests can
 # be linked and run under qemu-user or a simulator.  Runs inside the container.
+SRC_DIR=${GCC_SRC_DIR:-/home/jlaw/src}
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
 set -euE
-t=$1 S=/home/jlaw/src B=/home/jlaw/build; shift
+t=$1 S=$SRC_DIR B=$BUILD_ROOT; shift
 SRC=${GCC_SRC_TREE:-$S/gcc-deadbugs}
 SUFFIX=${GCC_BUILD_SUFFIX:-deadbugs}
 W=${GCC_WORK_DIR:-/home/jlaw/test/deadbugs}

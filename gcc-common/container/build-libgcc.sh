@@ -2,12 +2,14 @@
 # build-libgcc.sh <target>: build the target libgcc (shared and static) in the
 # binutils-backed trunk cross /home/jlaw/build/<t>-bu-<suffix> (build-bu.sh
 # first) and list what each libgcc_s.so exports.
+SRC_DIR=${GCC_SRC_DIR:-/home/jlaw/src}
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
 set -u
 t=$1
-SRC=${GCC_SRC_TREE:-/home/jlaw/src/gcc-deadbugs}
+SRC=${GCC_SRC_TREE:-$SRC_DIR/gcc-deadbugs}
 SUFFIX=${GCC_BUILD_SUFFIX:-deadbugs}
-gb=/home/jlaw/build/$t-bu-$SUFFIX
-p=/home/jlaw/build/$t-binutils/install/bin
+gb=$BUILD_ROOT/$t-bu-$SUFFIX
+p=$BUILD_ROOT/$t-binutils/install/bin
 [ -f "$gb/Makefile" ] && [ -x "$p/$t-as" ] || { echo "no bu cross for $t"; exit 3; }
 export PATH=$PATH:$p
 j=$(lscpu -p=core,socket | grep -v '^#' | sort -u | wc -l)

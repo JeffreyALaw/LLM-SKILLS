@@ -21,6 +21,7 @@
   ],
 
   "src_dir": "/home/jlaw/src",
+  "build_dir": "/home/jlaw/build",
   "work_dir": "/home/jlaw/test/jenkins-bisect",
   "build_suffix": "jbisect",
   "container_prefix": "jbisect-",

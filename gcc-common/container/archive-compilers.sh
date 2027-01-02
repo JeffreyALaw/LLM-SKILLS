@@ -4,12 +4,13 @@
 # Stores stripped, zstd-compressed cc1/cc1plus/f951 under
 #   $ARCHIVE/<host>/<target>/<rNN-NNNN-g<hash>>/
 # Never fails the caller: archiving is best-effort (no-op if $ARCHIVE is read-only).
+SRC_DIR=${GCC_SRC_DIR:-/home/jlaw/src}
 src=$1 bdir=$2 target=$3
 ARCHIVE=${ARCHIVE:-/home/jlaw/gcc-archive}
 [ -w "$ARCHIVE" ] || exit 0
 if command -v zstd >/dev/null; then z="zstd -q -3 -T0" x=zst; else z="xz -T0 -1" x=xz; fi
 hash=$(git -C "$src" rev-parse HEAD) || exit 0
-name=$(cd "$src" && /home/jlaw/src/gcc/contrib/git-descr.sh HEAD 2>/dev/null)
+name=$(cd "$src" && "$SRC_DIR/gcc/contrib/git-descr.sh" HEAD 2>/dev/null)
 [ -n "$name" ] || name=g$(git -C "$src" rev-parse --short=14 HEAD)
 host=$(sed -n 's/^host=//p' "$bdir/gcc/config.status" 2>/dev/null | head -1)
 [ -n "$host" ] || host=$(sed -n "s/^host_alias='\(.*\)'/\1/p;s/^build='\(.*\)'/\1/p" "$bdir/config.log" | head -1)

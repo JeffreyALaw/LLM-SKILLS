@@ -30,6 +30,7 @@ Below, `<key>` means that key's value.
 | `agent_container_glob` | Names of Jenkins agent containers, never touched |
 | `mounts` | Host directories mounted into the bisect container: `role` (`ccache` rw, `sources` ro), `host`, `container`, `ro` |
 | `src_dir` | Source clones inside the container |
+| `build_dir` | Build directories inside the container |
 | `work_dir` | Work dir inside the container; shared scripts go in `<work_dir>/scripts` |
 | `build_suffix` | `GCC_BUILD_SUFFIX` for the shared build scripts |
 | `container_prefix` | Bisect containers are named `<container_prefix><job>` |
@@ -38,8 +39,10 @@ Below, `<key>` means that key's value.
 | `delivery` | `interactive` or `mail` |
 
 If `config.json` is missing or lacks a key, the scripts stop and name what is
-missing: tell the user, and don't guess values. The shared `gcc-common/container`
-scripts still assume `/home/jlaw/src/gcc` and `/home/jlaw/build` inside the container.
+missing: tell the user, and don't guess values. `launch-container.sh` passes
+`src_dir` and `build_dir` to the shared `gcc-common/container` scripts as
+`GCC_SRC_DIR` and `GCC_BUILD_ROOT`, set when the container is created: after
+changing either key, recreate the container.
 
 ## Scripts & Shared Infrastructure
 

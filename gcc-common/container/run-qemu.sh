@@ -3,7 +3,8 @@
 # container. Compiles with the distro cross gcc (sanity column) and trunk
 # cc1/cc1plus (own headers + cross glibc; no libstdc++); distro cross gcc
 # assembles and links (-static). Each <flags> = one set.
-B=/home/jlaw/build
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
+B=$BUILD_ROOT
 SUFFIX=${GCC_BUILD_SUFFIX:-deadbugs}
 t=$1 f=$2; shift 2
 case $t in

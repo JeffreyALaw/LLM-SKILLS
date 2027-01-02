@@ -14,10 +14,13 @@
 #
 # Also: auto-bisect.sh BUILD <target>
 #       auto-bisect.sh RUN <pr> <script> [args]
+SRC_DIR=${GCC_SRC_DIR:-/home/jlaw/src}
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
+mkdir -p "$BUILD_ROOT"
 set -u
 T=${GCC_WORK_DIR:-/home/jlaw/test/deadbugs}
 SUFFIX=${GCC_BUILD_SUFFIX:-deadbugs}
-SRC_TREE=${GCC_SRC_TREE:-/home/jlaw/src/gcc-deadbugs}
+SRC_TREE=${GCC_SRC_TREE:-$SRC_DIR/gcc-deadbugs}
 SDIR=$(dirname "$0")
 export BISECT_MODE=${BISECT_MODE:-fix}
 
@@ -28,7 +31,7 @@ else
 fi
 
 if [ "$1" = BUILD ]; then
-  t=$2 b=/home/jlaw/build/$2-$SUFFIX
+  t=$2 b=$BUILD_ROOT/$2-$SUFFIX
   j=$(lscpu -p=core,socket | grep -v '^#' | sort -u | wc -l)
   native=; [ "$t" = "$(gcc -dumpmachine)" ] && native=--disable-multilib
   langs=c,c++,fortran; case $t in bpf*|mmix*) langs=c,c++;; esac
@@ -44,15 +47,15 @@ fi
 
 pr=$1 target=$2; shift 2
 P=$T/$pr
-W=/home/jlaw/src/gcc-bisect B=/home/jlaw/build/bisect-$target
+W=$SRC_DIR/gcc-bisect B=$BUILD_ROOT/bisect-$target
 export BISECT_CHECKING=
 if [ -s "$P/checking" ]; then
-  BISECT_CHECKING=$(head -1 "$P/checking"); B=/home/jlaw/build/bisect-checking-$target
+  BISECT_CHECKING=$(head -1 "$P/checking"); B=$BUILD_ROOT/bisect-checking-$target
   export CCACHE_READONLY=1
 fi
 export BISECT_CONF=
 if [ -s "$P/configure" ]; then
-  BISECT_CONF=$(head -1 "$P/configure"); B=/home/jlaw/build/bisect-conf-$target
+  BISECT_CONF=$(head -1 "$P/configure"); B=$BUILD_ROOT/bisect-conf-$target
 fi
 STEP="$SDIR/bisect-step.sh $B $target $P/check.sh"
 log () { echo "$(date '+%H:%M:%S') $*" >> "$P/progress.log"; }
@@ -75,17 +78,17 @@ cleanup () {
       done
     fi
     [ -n "$keep" ] || rm -rf "$B"
-    log "cleanup done (worktree kept${keep:+, build dir kept for next $target job}); $(df -h /home/jlaw | awk 'NR==2{print $4" free"}')"
+    log "cleanup done (worktree kept${keep:+, build dir kept for next $target job}); $(df -h "$BUILD_ROOT" | awk 'NR==2{print $4" free"}')"
     return
   fi
-  cd /home/jlaw/src/gcc && git worktree remove --force "$W" 2>/dev/null
-  git worktree prune; rm -rf "$B" /home/jlaw/build/bisect-*
-  log "cleanup done; $(df -h /home/jlaw | awk 'NR==2{print $4" free"}')"
+  cd "$SRC_DIR/gcc" && git worktree remove --force "$W" 2>/dev/null
+  git worktree prune; rm -rf "$B" "$BUILD_ROOT"/bisect-*
+  log "cleanup done; $(df -h "$BUILD_ROOT" | awk 'NR==2{print $4" free"}')"
 }
 
-free=$(df -BG --output=avail /home/jlaw | tail -1 | tr -dc 0-9)
+free=$(df -BG --output=avail "$BUILD_ROOT" | tail -1 | tr -dc 0-9)
 [ "$free" -lt 50 ] && { log "ABORT: only ${free}G free"; exit 1; }
-cd /home/jlaw/src/gcc && {
+cd "$SRC_DIR/gcc" && {
   git -C "$W" rev-parse --git-dir >/dev/null 2>&1 || {
     rm -rf "$W"
     git worktree prune
@@ -117,7 +120,7 @@ echo "$out" >> "$P/progress.log"
 done_already=; echo "$out" | grep -q "is the first $TERM_NEW commit" && done_already=1
 
 AH=$P/.archived-hashes
-grep -h "^hash: " /home/jlaw/gcc-archive/$(uname -m)-*/"$target"/*/META 2>/dev/null | cut -d' ' -f2 | sort -u > "$AH"
+grep -h "^hash: " "${ARCHIVE:-/home/jlaw/gcc-archive}"/$(uname -m)-*/"$target"/*/META 2>/dev/null | cut -d' ' -f2 | sort -u > "$AH"
 [ -n "$BISECT_CHECKING" ] && : > "$AH"
 pick_archived () {
   local not=$(git for-each-ref --format='^%(objectname)' "refs/bisect/$TERM_OLD-*")
@@ -165,7 +168,7 @@ if [ -n "$held_125" ]; then
   exit 4
 elif grep -q "is the first $TERM_NEW commit" "$P/bisect-run.log"; then
   h=$(grep -m1 "is the first $TERM_NEW commit" "$P/bisect-run.log" | cut -d' ' -f1)
-  log "RESULT: first $TERM_NEW $(/home/jlaw/src/gcc/contrib/git-descr.sh "$h") $(git log -1 --format='%an | %cs | %s' "$h")"
+  log "RESULT: first $TERM_NEW $("$SRC_DIR/gcc/contrib/git-descr.sh" "$h") $(git log -1 --format='%an | %cs | %s' "$h")"
 else
   log "RESULT: bisect did not converge (see bisect-run.log)"
   tail -5 "$P/bisect-run.log" >> "$P/progress.log"

@@ -1,9 +1,10 @@
 #!/bin/bash
 # run-x86.sh <file.c|file.cc> <flags...>: host gcc -E -> trunk cc1/cc1plus -> host gcc -no-pie link, run.
 # Prints "<flags>: exit=<rc> out=<stdout>".
+BUILD_ROOT=${GCC_BUILD_ROOT:-/home/jlaw/build}
 f=$1; shift
 SUFFIX=${GCC_BUILD_SUFFIX:-deadbugs}
-B=${GCC_BUILD_DIR:-/home/jlaw/build/x86_64-linux-gnu-$SUFFIX/gcc}
+B=${GCC_BUILD_DIR:-$BUILD_ROOT/x86_64-linux-gnu-$SUFFIX/gcc}
 d=$(mktemp -d)
 case $f in *.cc|*.C|*.cpp) cc=g++; c1=$B/cc1plus;; *) cc=gcc; c1=$B/cc1;; esac
 $cc -E "$f" -o "$d/t.i" 2>"$d/err" || { echo "$*: CPP FAIL"; rm -rf "$d"; exit 2; }
