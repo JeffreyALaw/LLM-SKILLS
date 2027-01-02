@@ -13,7 +13,7 @@
   "commit_window": "1 week ago",
 
   "outside_ports": ["i386", "x86_64", "x86", "aarch64", "rs6000", "powerpc", "arm", "s390",
-                    "loongarch", "bpf", "gcn", "nvptx"],
+                    "loongarch", "bpf", "gcn", "nvptx", "microblaze"],
   "outside_paths": [
     "(?:libstdc\\+\\+-v3|libgcobol|libada|gnattools|libgm2|libgrust|libgfortran|libphobos|libgo|gotools|libga68)/",
     "(?:gcc/)?(?:cp|cobol|ada|m2|rust|fortran|d|go|algol68)/",
@@ -32,7 +32,7 @@
                    "modula-2", "libgm2", "rust", "gccrs", "libgrust", "fortran", "gfortran", "libgfortran",
                    "d", "libphobos", "go", "libgo", "gotools", "algol68", "a68", "libga68",
                    "i386", "x86", "x86_64", "x86-64", "aarch64", "rs6000", "powerpc", "ppc", "power", "arm",
-                   "s390", "s390x", "loongarch", "bpf", "gcn", "amdgcn", "nvptx",
+                   "s390", "s390x", "loongarch", "bpf", "gcn", "amdgcn", "nvptx", "microblaze",
                    "openmp", "gomp", "libgomp", "mingw", "mingw32", "mingw64", "mingw-w64"],
   "outside_tags_alone": ["openmp", "gomp", "libgomp", "mingw", "mingw32", "mingw64", "mingw-w64"]
 }
